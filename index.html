@@ -7,331 +7,321 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #0b0c10;
-      --surface: #13151c;
-      --surface-2: #1a1d27;
-      --text: #f3f4f6;
-      --muted: #8f96a8;
-      --border: #242836;
+      --bg: #0b0c0e;
+      --surface: #14161a;
+      --surface-2: #1c1f25;
+      --text: #f5f7fa;
+      --muted: #9aa2b1;
+      --border: rgba(255, 255, 255, 0.09);
+      --accent: #e5e9f0;
+      --accent-text: #0b0c0e;
+      --danger: #e05a5a;
+      --radius: 14px;
     }
 
     * {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
+      margin: 0;
+      padding: 0 0 84px 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      min-height: 100vh;
-      padding-bottom: 96px;
+      line-height: 1.45;
     }
 
-    .container {
-      max-width: 540px;
-      margin: 0 auto;
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
     }
 
-    @keyframes silverTextShimmer {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-
-    @keyframes logoGlow {
-      0%, 100% {
-        filter: drop-shadow(0 0 8px rgba(226, 232, 240, 0.3)) drop-shadow(0 0 16px rgba(148, 163, 184, 0.2));
-      }
-      50% {
-        filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.7)) drop-shadow(0 0 26px rgba(203, 213, 225, 0.4));
-      }
-    }
-
-    @keyframes silverBtnShimmer {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-
-    header {
+    /* Шапка */
+    .header {
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(11, 12, 16, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: rgba(11, 12, 14, 0.88);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
     }
 
-    .header-inner {
-      max-width: 540px;
-      margin: 0 auto;
-      padding: 16px 20px;
+    .brand {
       display: flex;
-      justify-content: space-between;
-      align-items: baseline;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
     }
 
-    .brand {
-      font-size: 20px;
-      font-weight: 900;
-      letter-spacing: 0.8px;
-      background: linear-gradient(135deg, #cbd5e1 0%, #ffffff 50%, #94a3b8 100%);
-      background-size: 200% 200%;
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      animation: silverTextShimmer 4s ease-in-out infinite, logoGlow 3s ease-in-out infinite;
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+
+    .brand-name {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
     }
 
     .brand-sub {
-      font-size: 12px;
+      font-size: 11px;
       color: var(--muted);
-      font-weight: 500;
+      letter-spacing: 0.04em;
     }
 
-    .catalog {
-      padding: 20px;
+    .cart-pill {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cart-badge {
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Контейнер */
+    .container {
+      padding: 14px 16px;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    /* Баннер */
+    .hero {
+      padding: 18px;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, #171a20 0%, #101216 100%);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      margin: 0 0 6px 0;
+      font-size: 20px;
+      letter-spacing: 0.03em;
+    }
+
+    .hero p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Фильтры */
+    .filters {
       display: flex;
-      flex-direction: column;
-      gap: 16px;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+
+    .filters::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-btn {
+      flex: 0 0 auto;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Сетка товаров */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
     }
 
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      overflow: hidden;
       display: flex;
       flex-direction: column;
-    }
-
-    .card-media {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      background: var(--surface-2);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
       overflow: hidden;
     }
 
-    .card-media img {
+    .card-img-wrap {
+      aspect-ratio: 4 / 5;
+      background: var(--surface-2);
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .card-img-wrap img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
     }
 
-    .card-content {
-      padding: 16px;
+    .card-body {
+      padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      flex: 1;
+      gap: 6px;
     }
 
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
+    .card-cat {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
     }
 
     .card-title {
-      font-size: 17px;
-      font-weight: 700;
-      line-height: 1.3;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
     }
 
     .card-price {
-      font-size: 16px;
-      font-weight: 800;
-      white-space: nowrap;
-      background: linear-gradient(90deg, #9ca3af 0%, #ffffff 50%, #cbd5e1 100%);
-      background-size: 200% 200%;
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      animation: silverTextShimmer 3.5s ease-in-out infinite;
+      margin-top: auto;
+      font-size: 15px;
+      font-weight: 700;
     }
 
-    .card-actions {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      margin-top: 4px;
-    }
-
-    .size-select {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
+    .btn {
+      width: 100%;
+      padding: 10px 12px;
       border-radius: 10px;
-      padding: 10px 14px;
+      border: 1px solid var(--border);
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      outline: none;
     }
 
-    .add-btn {
-      flex: 1;
-      border: 1px solid var(--border);
-      background: #1e212c;
-      color: #fff;
-      border-radius: 10px;
-      padding: 11px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 0.15s;
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
     }
 
-    .add-btn:hover {
-      background: #272b38;
-    }
-
-    .cart-bar-wrap {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 16px;
-      padding: 0 18px;
-      z-index: 30;
-      pointer-events: none;
-    }
-
-    .cart-bar {
-      max-width: 504px;
-      margin: 0 auto;
-      pointer-events: auto;
-      background: rgba(26, 29, 39, 0.95);
-      backdrop-filter: blur(10px);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
-    }
-
-    .cart-info {
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    .cart-info strong {
-      color: var(--text);
-    }
-
-    .silver-btn {
-      background: linear-gradient(135deg, #cbd5e1 0%, #f8fafc 40%, #e2e8f0 70%, #94a3b8 100%);
-      background-size: 200% 200%;
-      color: #0b0c10;
-      border: none;
-      border-radius: 10px;
-      padding: 10px 18px;
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
-      animation: silverBtnShimmer 4s ease-in-out infinite;
-      transition: filter 0.15s;
-    }
-
-    .silver-btn:hover {
-      filter: brightness(1.08);
-    }
-
-    .modal {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.75);
-      backdrop-filter: blur(5px);
-      z-index: 50;
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-    }
-
-    .modal.open {
-      display: flex;
-    }
-
-    .sheet {
-      width: 100%;
-      max-width: 540px;
-      max-height: 85vh;
-      overflow-y: auto;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-bottom: none;
-      border-radius: 20px 20px 0 0;
-      padding: 20px;
-    }
-
-    .sheet-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-    }
-
-    .sheet-title {
-      font-size: 18px;
-      font-weight: 800;
-    }
-
-    .close-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      border: 1px solid var(--border);
+    .btn-secondary {
       background: var(--surface-2);
       color: var(--text);
-      font-size: 16px;
-      cursor: pointer;
     }
 
-    .cart-list {
+    .btn-danger {
+      background: transparent;
+      color: var(--danger);
+      border-color: rgba(224, 90, 90, 0.35);
+    }
+
+    /* Карточка товара (детали) */
+    .detail-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .detail-img {
+      width: 100%;
+      max-height: 360px;
+      object-fit: cover;
+      background: var(--surface-2);
+      display: block;
+    }
+
+    .detail-content {
+      padding: 16px;
+    }
+
+    .specs-list {
+      margin: 12px 0 16px 0;
+      padding: 0;
+      list-style: none;
       border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 16px;
     }
 
-    .cart-empty {
-      padding: 20px 0;
+    .specs-list li {
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
       font-size: 13px;
       color: var(--muted);
-      text-align: center;
     }
 
-    .cart-row {
+    /* Корзина */
+    .cart-item {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
       gap: 12px;
-      padding: 12px 0;
-      border-bottom: 1px solid var(--border);
+      padding: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 10px;
+      align-items: center;
     }
 
-    .cart-row:last-child {
-      border-bottom: none;
+    .cart-item img {
+      width: 64px;
+      height: 76px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: var(--surface-2);
+      flex-shrink: 0;
     }
 
-    .cart-row-title {
-      font-size: 14px;
-      font-weight: 700;
-    }
-
-    .cart-row-meta {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .qty-box {
+    .qty-controls {
       display: flex;
       align-items: center;
       gap: 8px;
+      margin-top: 8px;
     }
 
     .qty-btn {
@@ -340,295 +330,474 @@
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--surface-2);
-      color: var(--text);
       font-weight: 700;
       cursor: pointer;
     }
 
-    .qty-val {
-      min-width: 20px;
-      text-align: center;
-      font-size: 13px;
-      font-weight: 700;
+    .box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-top: 14px;
     }
 
     .field {
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .field label {
       display: block;
-      font-size: 11px;
+      font-size: 12px;
       color: var(--muted);
       margin-bottom: 4px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
     }
 
-    .field input,
-    .field select {
+    .field input, .field textarea, .field select {
       width: 100%;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
+      padding: 10px 12px;
       border-radius: 10px;
-      padding: 12px;
-      color: var(--text);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
       font-size: 14px;
-      outline: none;
     }
 
-    .submit-btn {
-      width: 100%;
+    .order-status {
       margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      font-size: 13px;
+      display: none;
+    }
+
+    /* Отзывы и инфо */
+    .link-card {
+      display: block;
+      padding: 14px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      margin-bottom: 12px;
+    }
+
+    .link-card strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .link-card span {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Нижняя навигация */
+    .nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 20;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: rgba(11, 12, 14, 0.94);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-btn {
+      padding: 10px 6px;
+      background: transparent;
+      border: 0;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--text);
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="header-inner">
-      <div class="brand">Astrix Fightwear</div>
-      <div class="brand-sub">Combat Gear</div>
+  <header class="header">
+    <div class="brand" onclick="openPage('catalog')">
+      <!-- Замени src на путь к твоему логотипу в репозитории, например ./logo.png -->
+      <img id="brandLogo" class="brand-logo" src="./logo.png" alt="Astrix Fightwear" onerror="this.style.display='none'" />
+      <div>
+        <div class="brand-name">Astrix</div>
+        <div class="brand-sub">FIGHTWEAR</div>
+      </div>
     </div>
+    <button class="cart-pill" onclick="openPage('cart')">
+      <span>Корзина</span>
+      <span class="cart-badge" id="cartCount">0</span>
+    </button>
   </header>
 
   <main class="container">
-    <section class="catalog" id="catalog"></section>
+    <!-- Страница 1: Каталог -->
+    <section id="page-catalog" class="page active">
+      <div class="hero">
+        <h1>Экипировка для единоборств</h1>
+        <p>Рашгарды и одежда линейки Astrix Fightwear. Выбирай модель, добавляй в корзину и оформляй заказ.</p>
+      </div>
+
+      <div class="filters" id="filters"></div>
+      <div class="grid" id="productGrid"></div>
+    </section>
+
+    <!-- Страница 2: Карточка товара -->
+    <section id="page-product" class="page">
+      <button class="btn btn-secondary" style="margin-bottom: 12px;" onclick="openPage('catalog')">← Назад в каталог</button>
+      <div class="detail-box" id="productDetail"></div>
+    </section>
+
+    <!-- Страница 3: Корзина и оформление заказа -->
+    <section id="page-cart" class="page">
+      <h2 style="margin: 0 0 12px 0; font-size: 18px;">Корзина</h2>
+      <div id="cartItems"></div>
+
+      <div class="box" id="checkoutBox" style="display: none;">
+        <div style="display: flex; justify-content: space-between; font-weight: 700; font-size: 16px; margin-bottom: 12px;">
+          <span>Итого:</span>
+          <span id="cartTotal">0 ₽</span>
+        </div>
+
+        <div class="field">
+          <label for="customerName">Имя и фамилия</label>
+          <input id="customerName" type="text" placeholder="Например, Алексей" />
+        </div>
+
+        <div class="field">
+          <label for="customerContact">Телефон или @username для связи</label>
+          <input id="customerContact" type="text" placeholder="@username или +7..." />
+        </div>
+
+        <div class="field">
+          <label for="customerAddress">Город, пункт выдачи или адрес доставки</label>
+          <input id="customerAddress" type="text" placeholder="Город, СДЭК / Почта / адрес" />
+        </div>
+
+        <div class="field">
+          <label for="customerComment">Комментарий к заказу (размер, пожелания)</label>
+          <textarea id="customerComment" rows="2" placeholder="Например, размер L"></textarea>
+        </div>
+
+        <button class="btn btn-primary" onclick="submitOrder()">Оформить заказ</button>
+        <button class="btn btn-secondary" style="margin-top: 8px;" onclick="openManagerChat()">Написать менеджеру (@tetiamotia)</button>
+        <div class="order-status" id="orderStatus"></div>
+      </div>
+    </section>
+
+    <!-- Страница 4: Отзывы и контакты -->
+    <section id="page-reviews" class="page">
+      <h2 style="margin: 0 0 12px 0; font-size: 18px;">Отзывы и связь</h2>
+
+      <!-- Замени href на ссылку на ваш Telegram-канал с отзывами -->
+      <a class="link-card" href="https://t.me/astrix_fightwearbot" target="_blank" rel="noopener">
+        <strong>Отзывы покупателей в Telegram</strong>
+        <span>Открыть канал с отзывами и фото в экипировке Astrix Fightwear</span>
+      </a>
+
+      <div class="box">
+        <strong style="display: block; margin-bottom: 6px;">Нужна помощь с размером или подбором?</strong>
+        <p style="margin: 0 0 12px 0; font-size: 13px; color: var(--muted);">
+          Если возник вопрос по заказу или нестандартному размеру, напиши напрямую менеджеру.
+        </p>
+        <button class="btn btn-secondary" onclick="openManagerChat()">Написать менеджеру @tetiamotia</button>
+      </div>
+    </section>
   </main>
 
-  <div class="cart-bar-wrap">
-    <div class="cart-bar">
-      <div class="cart-info" id="cartSummary">Корзина пуста</div>
-      <button class="silver-btn" onclick="openCart()">Оформить заказ</button>
-    </div>
-  </div>
-
-  <div class="modal" id="cartModal" onclick="if(event.target.id==='cartModal')closeCart()">
-    <div class="sheet">
-      <div class="sheet-head">
-        <div class="sheet-title">Оформление заказа</div>
-        <button class="close-btn" onclick="closeCart()">✕</button>
-      </div>
-
-      <div class="cart-list" id="cartList"></div>
-
-      <div class="field">
-        <label>Имя</label>
-        <input type="text" id="custName" placeholder="Введите имя" />
-      </div>
-
-      <div class="field">
-        <label>Телефон или @username</label>
-        <input type="text" id="custContact" placeholder="+7..." />
-      </div>
-
-      <div class="field">
-        <label>Способ доставки</label>
-        <select id="custDelivery">
-          <option value="СДЭК до пункта выдачи">СДЭК до пункта выдачи</option>
-          <option value="Курьерская доставка">Курьерская доставка</option>
-          <option value="Почта России">Почта России</option>
-        </select>
-      </div>
-
-      <div class="field">
-        <label>Город и адрес</label>
-        <input type="text" id="custAddress" placeholder="Город, улица, квартира" />
-      </div>
-
-      <button class="silver-btn submit-btn" onclick="sendOrder()">Отправить заказ менеджеру</button>
-    </div>
-  </div>
+  <nav class="nav">
+    <button class="nav-btn active" id="nav-catalog" onclick="openPage('catalog')">Каталог</button>
+    <button class="nav-btn" id="nav-cart" onclick="openPage('cart')">Корзина</button>
+    <button class="nav-btn" id="nav-reviews" onclick="openPage('reviews')">Отзывы</button>
+  </nav>
 
   <script>
-    const tg = window.Telegram?.WebApp;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-      if (tg.initDataUnsafe?.user?.first_name) {
-        document.getElementById("custName").value = tg.initDataUnsafe.user.first_name;
-      }
-    }
-
     const MANAGER_USERNAME = "tetiamotia";
 
+    // КАТАЛОГ ТОВАРОВ: добавляй новые объекты в этот массив по примеру ниже.
+    // Поля: id, title, category, price, image, description, specs (массив строк характеристик)
     const PRODUCTS = [
       {
-        id: 1,
-        title: "Rashguard Pro Black",
-        desc: "Компрессионный рашгард с длинным рукавом",
-        price: 3800,
-        image: "rash1.jpg",
-        sizes: ["S", "M", "L", "XL", "XXL"]
+        id: "rashguard-core-black",
+        title: "Рашгард Astrix Core Black",
+        category: "Рашгарды",
+        price: 3490,
+        image: "./rashguard-black.jpg",
+        description: "Компрессионный рашгард для тренировок по ММА, BJJ и грэпплингу. Плоские швы не натирают при плотной борьбе.",
+        specs: [
+          "Материал: эластичный компрессионный полиэстер",
+          "Крой: анатомическая посадка по фигуре",
+          "Размеры: XS, S, M, L, XL, XXL"
+        ]
       },
       {
-        id: 2,
-        title: "No-Gi Fight Shorts",
-        desc: "Эластичные бойцовские шорты",
-        price: 3400,
-        image: "rash2.jpg",
-        sizes: ["S", "M", "L", "XL"]
+        id: "rashguard-steel-grey",
+        title: "Рашгард Astrix Steel",
+        category: "Рашгарды",
+        price: 3490,
+        image: "./rashguard-grey.jpg",
+        description: "Модель в графитово-серебристой гамме с аккуратным брендингом Astrix Fightwear и усиленной посадкой.",
+        specs: [
+          "Назначение: спарринги, ковёр, зал",
+          "Швы: плоские усиленные",
+          "Размеры: XS, S, M, L, XL, XXL"
+        ]
       },
       {
-        id: 3,
-        title: "Training Set Black",
-        desc: "Комплект: рашгард и шорты",
-        price: 6500,
-        image: "rash3.jpg",
-        sizes: ["M", "L", "XL", "XXL"]
+        id: "shorts-pro-black",
+        title: "Шорты тренировочные Astrix Pro",
+        category: "Шорты",
+        price: 3190,
+        image: "./shorts-black.jpg",
+        description: "Лёгкие и прочные шорты для ударной техники и функционального тренинга с эластичным поясом.",
+        specs: [
+          "Пояс: плотная резинка с фиксацией",
+          "Разрезы по бокам для свободы движения ног",
+          "Размеры: S, M, L, XL"
+        ]
+      },
+      {
+        id: "hoodie-astrix-dark",
+        title: "Худи Astrix Team",
+        category: "Одежда",
+        price: 4590,
+        image: "./hoodie-dark.jpg",
+        description: "Плотная толстовка для дороги на тренировку и повседневной носки в стиле бренда.",
+        specs: [
+          "Ткань: плотный футер",
+          "Капюшон и карман-кенгуру",
+          "Размеры: S, M, L, XL"
+        ]
       }
     ];
 
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    let activeCategory = "Все";
     let cart = [];
 
-    function formatRub(amount) {
-      return amount.toLocaleString("ru-RU") + " ₽";
+    function formatPrice(value) {
+      return Number(value || 0).toLocaleString("ru-RU") + " ₽";
+    }
+
+    function openPage(pageName) {
+      document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+
+      const targetPage = document.getElementById("page-" + pageName);
+      if (targetPage) targetPage.classList.add("active");
+
+      const navMap = { catalog: "nav-catalog", product: "nav-catalog", cart: "nav-cart", reviews: "nav-reviews" };
+      const activeNav = document.getElementById(navMap[pageName]);
+      if (activeNav) activeNav.classList.add("active");
+
+      if (pageName === "cart") renderCart();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderFilters() {
+      const categories = ["Все", ...new Set(PRODUCTS.map((p) => p.category))];
+      const el = document.getElementById("filters");
+      el.innerHTML = categories
+        .map(
+          (cat) =>
+            `<button class="filter-btn ${cat === activeCategory ? "active" : ""}" onclick="selectCategory('${cat.replace(/'/g, "\\'")}')">${cat}</button>`
+        )
+        .join("");
+    }
+
+    function selectCategory(cat) {
+      activeCategory = cat;
+      renderFilters();
+      renderCatalog();
     }
 
     function renderCatalog() {
-      const container = document.getElementById("catalog");
-      container.innerHTML = PRODUCTS.map((p) => `
-        <article class="card">
-          <div class="card-media">
-            <img
-              src="${p.image}"
-              alt="${p.title}"
-              onerror="this.src='https://placehold.co/800x450/1a1d27/8f96a8?text=Astrix+Fightwear'"
-            />
-          </div>
-          <div class="card-content">
-            <div class="card-top">
-              <h2 class="card-title">${p.title}</h2>
-              <div class="card-price">${formatRub(p.price)}</div>
+      const list = activeCategory === "Все" ? PRODUCTS : PRODUCTS.filter((p) => p.category === activeCategory);
+      const grid = document.getElementById("productGrid");
+
+      grid.innerHTML = list
+        .map(
+          (item) => `
+          <article class="card">
+            <div class="card-img-wrap" onclick="openProduct('${item.id}')">
+              <img src="${item.image}" alt="${item.title}" onerror="this.style.opacity='0.15'" />
             </div>
-            <div class="card-actions">
-              <select class="size-select" id="size-${p.id}">
-                ${p.sizes.map((s) => `<option value="${s}" ${s === "M" ? "selected" : ""}>${s}</option>`).join("")}
-              </select>
-              <button class="add-btn" onclick="addItem(${p.id})">В корзину</button>
+            <div class="card-body">
+              <div class="card-cat">${item.category}</div>
+              <div class="card-title" onclick="openProduct('${item.id}')">${item.title}</div>
+              <div class="card-price">${formatPrice(item.price)}</div>
+              <button class="btn btn-primary" onclick="addToCart('${item.id}')">В корзину</button>
+              <button class="btn btn-secondary" onclick="openProduct('${item.id}')">Подробнее</button>
             </div>
-          </div>
-        </article>
-      `).join("");
+          </article>
+        `
+        )
+        .join("");
     }
 
-    function addItem(productId) {
-      const product = PRODUCTS.find((p) => p.id === productId);
-      const size = document.getElementById(`size-${productId}`).value;
-      const existing = cart.find((item) => item.id === productId && item.size === size);
+    function openProduct(id) {
+      const item = PRODUCTS.find((p) => p.id === id);
+      if (!item) return;
 
+      const specsHtml = (item.specs || []).map((s) => `<li>${s}</li>`).join("");
+      document.getElementById("productDetail").innerHTML = `
+        <img class="detail-img" src="${item.image}" alt="${item.title}" onerror="this.style.opacity='0.15'" />
+        <div class="detail-content">
+          <div class="card-cat">${item.category}</div>
+          <h2 style="margin: 4px 0 8px 0; font-size: 20px;">${item.title}</h2>
+          <div style="font-size: 18px; font-weight: 700; margin-bottom: 10px;">${formatPrice(item.price)}</div>
+          <p style="margin: 0; font-size: 14px; color: var(--muted);">${item.description}</p>
+          <ul class="specs-list">${specsHtml}</ul>
+          <button class="btn btn-primary" onclick="addToCart('${item.id}'); openPage('cart');">Добавить в корзину и перейти</button>
+        </div>
+      `;
+      openPage("product");
+    }
+
+    function addToCart(id) {
+      const item = PRODUCTS.find((p) => p.id === id);
+      if (!item) return;
+
+      const existing = cart.find((c) => c.id === id);
       if (existing) {
         existing.qty += 1;
       } else {
-        cart.push({
-          id: product.id,
-          title: product.title,
-          price: product.price,
-          size,
-          qty: 1
-        });
+        cart.push({ id: item.id, title: item.title, price: item.price, image: item.image, qty: 1 });
       }
-
-      if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
-      updateCartSummary();
-      if (document.getElementById("cartModal").classList.contains("open")) {
-        renderCartList();
-      }
+      updateCartBadge();
     }
 
-    function changeQty(index, delta) {
-      cart[index].qty += delta;
-      if (cart[index].qty <= 0) cart.splice(index, 1);
-      updateCartSummary();
-      renderCartList();
-    }
+    function changeQty(id, delta) {
+      const idx = cart.findIndex((c) => c.id === id);
+      if (idx === -1) return;
 
-    function updateCartSummary() {
-      const count = cart.reduce((acc, item) => acc + item.qty, 0);
-      const total = cart.reduce((acc, item) => acc + item.price * item.qty, 0);
-      const summaryEl = document.getElementById("cartSummary");
-
-      if (count === 0) {
-        summaryEl.innerHTML = "Корзина пуста";
-      } else {
-        summaryEl.innerHTML = `<strong>${count} шт.</strong> · ${formatRub(total)}`;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) {
+        cart.splice(idx, 1);
       }
+      updateCartBadge();
+      renderCart();
     }
 
-    function renderCartList() {
-      const listEl = document.getElementById("cartList");
-      if (cart.length === 0) {
-        listEl.innerHTML = `<div class="cart-empty">В корзине пока пусто.</div>`;
+    function removeItem(id) {
+      cart = cart.filter((c) => c.id !== id);
+      updateCartBadge();
+      renderCart();
+    }
+
+    function updateCartBadge() {
+      const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+      document.getElementById("cartCount").textContent = String(totalQty);
+    }
+
+    function renderCart() {
+      const container = document.getElementById("cartItems");
+      const checkoutBox = document.getElementById("checkoutBox");
+
+      if (!cart.length) {
+        container.innerHTML = `<div class="box" style="color: var(--muted); text-align: center;">Корзина пока пуста. Выбери товары в каталоге.</div>`;
+        checkoutBox.style.display = "none";
         return;
       }
 
-      listEl.innerHTML = cart.map((item, idx) => `
-        <div class="cart-row">
-          <div>
-            <div class="cart-row-title">${item.title}</div>
-            <div class="cart-row-meta">Размер ${item.size} · ${formatRub(item.price * item.qty)}</div>
+      container.innerHTML = cart
+        .map(
+          (item) => `
+          <div class="cart-item">
+            <img src="${item.image}" alt="${item.title}" onerror="this.style.opacity='0.15'" />
+            <div style="flex: 1; min-width: 0;">
+              <div style="font-weight: 600; font-size: 14px;">${item.title}</div>
+              <div style="color: var(--muted); font-size: 13px;">${formatPrice(item.price)} за шт.</div>
+              <div class="qty-controls">
+                <button class="qty-btn" onclick="changeQty('${item.id}', -1)">−</button>
+                <span>${item.qty}</span>
+                <button class="qty-btn" onclick="changeQty('${item.id}', 1)">+</button>
+                <button class="btn btn-danger" style="width: auto; padding: 5px 10px; margin-left: auto; font-size: 12px;" onclick="removeItem('${item.id}')">Удалить</button>
+              </div>
+            </div>
           </div>
-          <div class="qty-box">
-            <button class="qty-btn" onclick="changeQty(${idx}, -1)">−</button>
-            <span class="qty-val">${item.qty}</span>
-            <button class="qty-btn" onclick="changeQty(${idx}, 1)">+</button>
-          </div>
-        </div>
-      `).join("");
+        `
+        )
+        .join("");
+
+      const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      document.getElementById("cartTotal").textContent = formatPrice(total);
+      checkoutBox.style.display = "block";
     }
 
-    function openCart() {
-      renderCartList();
-      document.getElementById("cartModal").classList.add("open");
+    function buildOrderSummary() {
+      const name = document.getElementById("customerName").value.trim();
+      const contact = document.getElementById("customerContact").value.trim();
+      const address = document.getElementById("customerAddress").value.trim();
+      const comment = document.getElementById("customerComment").value.trim();
+      const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+
+      const lines = cart.map((i) => `• ${i.title} × ${i.qty} — ${formatPrice(i.price * i.qty)}`);
+      return [
+        "Новый заказ Astrix Fightwear:",
+        ...lines,
+        `Итого: ${formatPrice(total)}`,
+        name ? `Имя: ${name}` : "",
+        contact ? `Контакт: ${contact}` : "",
+        address ? `Доставка: ${address}` : "",
+        comment ? `Комментарий: ${comment}` : ""
+      ]
+        .filter(Boolean)
+        .join("\n");
     }
 
-    function closeCart() {
-      document.getElementById("cartModal").classList.remove("open");
-    }
-
-    function sendOrder() {
-      if (cart.length === 0) {
-        alert("Корзина пуста.");
-        return;
-      }
-
-      const name = document.getElementById("custName").value.trim();
-      const contact = document.getElementById("custContact").value.trim();
-      const delivery = document.getElementById("custDelivery").value;
-      const address = document.getElementById("custAddress").value.trim();
+    function submitOrder() {
+      const name = document.getElementById("customerName").value.trim();
+      const contact = document.getElementById("customerContact").value.trim();
+      const statusEl = document.getElementById("orderStatus");
 
       if (!name || !contact) {
-        alert("Заполните имя и контактные данные.");
+        statusEl.style.display = "block";
+        statusEl.textContent = "Укажи имя и контакт для связи, чтобы оформить заказ.";
         return;
       }
 
-      const total = cart.reduce((acc, item) => acc + item.price * item.qty, 0);
-      const itemsLines = cart
-        .map((item) => `• ${item.title} (${item.size}) × ${item.qty} — ${formatRub(item.price * item.qty)}`)
-        .join("\n");
+      const summary = buildOrderSummary();
 
-      const message = [
-        "🔥 Новый заказ — Astrix Fightwear",
-        "",
-        itemsLines,
-        "",
-        `💰 Итого: ${formatRub(total)}`,
-        `👤 Имя: ${name}`,
-        `📞 Контакт: ${contact}`,
-        `🚚 Доставка: ${delivery}`,
-        `📍 Адрес: ${address || "не указан"}`
-      ].join("\n");
+      if (tg && typeof tg.sendData === "function") {
+        tg.sendData(JSON.stringify({
+          type: "new_order",
+          text: summary,
+          total: cart.reduce((sum, i) => sum + i.price * i.qty, 0),
+          items: cart
+        }));
+      }
 
-      const url = `https://t.me/${MANAGER_USERNAME}?text=${encodeURIComponent(message)}`;
+      statusEl.style.display = "block";
+      statusEl.textContent = "Заказ сформирован. Если окно не закрылось автоматически, нажми кнопку связи с менеджером ниже — туда можно сразу отправить детали заказа.";
+    }
 
-      if (tg?.openTelegramLink) {
+    function openManagerChat() {
+      const text = encodeURIComponent(cart.length ? buildOrderSummary() : "Здравствуйте! Нужна помощь по заказу в Astrix Fightwear.");
+      const url = `https://t.me/${MANAGER_USERNAME}?text=${text}`;
+      if (tg && typeof tg.openTelegramLink === "function") {
         tg.openTelegramLink(url);
       } else {
-        window.open(url, "_blank", "noopener,noreferrer");
+        window.open(url, "_blank", "noopener");
       }
     }
 
+    renderFilters();
     renderCatalog();
-    updateCartSummary();
+    updateCartBadge();
   </script>
 </body>
 </html>
