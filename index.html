@@ -3,34 +3,42 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <!-- ЗАГОЛОВОК ВКЛАДКИ / ПРИЛОЖЕНИЯ В БРАУЗЕРЕ -->
   <title>Astrix Fightwear</title>
+  <!-- ПОДКЛЮЧЕНИЕ TELEGRAM MINI APP API (не удаляй эту строку, иначе Mini App не будет видеть Telegram) -->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
+    /* =====================================================================
+       БЛОК 1: ЦВЕТА И СКРУГЛЕНИЯ САЙТА
+       Здесь можно менять общий фон, цвет карточек, текста, рамок и кнопок.
+       ===================================================================== */
     :root {
-      --bg: #0b0c0e;
-      --surface: #14161a;
-      --surface-2: #1c1f25;
-      --text: #f5f7fa;
-      --muted: #9aa2b1;
-      --border: rgba(255, 255, 255, 0.09);
-      --accent: #e5e9f0;
-      --accent-text: #0b0c0e;
-      --danger: #e05a5a;
-      --radius: 14px;
+      --bg: #0b0c0e;                  /* Главный фон всего сайта (тёмный) */
+      --surface: #14161a;             /* Фон карточек товаров, блоков и полей */
+      --surface-2: #1c1f25;           /* Вторичный фон (вторые кнопки, поля ввода) */
+      --text: #f5f7fa;                /* Основной цвет текста */
+      --muted: #9aa2b1;               /* Приглушённый цвет текста (описания, подписи) */
+      --border: rgba(255, 255, 255, 0.09); /* Тонкая рамка вокруг элементов */
+      --accent: #e5e9f0;              /* Цвет главных кнопок и счётчика корзины */
+      --accent-text: #0b0c0e;         /* Цвет текста внутри главных кнопок */
+      --orange: #e06a24;              /* Фирменный оранжевый оттенок бренда */
+      --danger: #e05a5a;              /* Цвет кнопки «Удалить» в корзине */
+      --radius: 14px;                 /* Скругление углов карточек и блоков */
     }
 
     * {
       box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
+      -webkit-tap-highlight-color: transparent; /* Убирает серую вспышку при нажатии на тачскрине */
     }
 
     body {
       margin: 0;
-      padding: 0 0 84px 0;
+      padding: 0 0 84px 0; /* Нижний отступ, чтобы нижнее меню не перекрывало контент */
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.45;
+      overflow-x: hidden;
     }
 
     button, input, textarea, select {
@@ -38,7 +46,76 @@
       color: inherit;
     }
 
-    /* Шапка */
+    /* =====================================================================
+       БЛОК 2: ДЕКОРАТИВНЫЙ ОРНАМЕНТ ПО БОКАМ ЭКРАНА
+       Использует картинку ./IMG_2504.PNG. Можно поменять прозрачность (opacity)
+       или ширину (width).
+       ===================================================================== */
+    .decor-rail-left,
+    .decor-rail-right {
+      position: fixed;
+      top: 64px;
+      bottom: 64px;
+      width: 14px;                  /* Ширина боковой полосы орнамента */
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.16;                  /* Прозрачность (0 — невидимо, 1 — ярко) */
+      background-image: url("./IMG_2504.PNG");
+      background-repeat: repeat-y;
+      background-size: 100% auto;
+      background-position: center top;
+    }
+
+    .decor-rail-left {
+      left: 2px;
+    }
+
+    .decor-rail-right {
+      right: 2px;
+      transform: scaleX(-1);        /* Зеркальный разворот правого орнамента */
+    }
+
+    /* =====================================================================
+       БЛОК 3: АНИМАЦИЯ СЕРЕБРИСТОГО БЛИКА (.shimmer)
+       Добавляется к элементам, у которых должен пробегать плавный блик.
+       ===================================================================== */
+    .shimmer {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .shimmer::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -130%;
+      width: 65%;
+      height: 100%;
+      background: linear-gradient(
+        115deg,
+        transparent 0%,
+        rgba(229, 233, 240, 0.04) 35%,
+        rgba(245, 247, 250, 0.32) 50%,
+        rgba(229, 233, 240, 0.04) 65%,
+        transparent 100%
+      );
+      transform: skewX(-20deg);
+      animation: silverShimmer 4.8s ease-in-out infinite; /* 4.8s — скорость цикла блика */
+      pointer-events: none;
+    }
+
+    @keyframes silverShimmer {
+      0%, 68% {
+        left: -130%;
+      }
+      100% {
+        left: 160%;
+      }
+    }
+
+    /* =====================================================================
+       БЛОК 4: ВЕРХНЯЯ ШАПКА САЙТА
+       ===================================================================== */
     .header {
       position: sticky;
       top: 0;
@@ -60,12 +137,13 @@
     }
 
     .brand-logo {
-      width: 36px;
-      height: 36px;
+      width: 38px;
+      height: 38px;
       border-radius: 10px;
-      object-fit: cover;
+      object-fit: contain;
+      padding: 4px;
       border: 1px solid var(--border);
-      background: var(--surface-2);
+      background: #101216;
     }
 
     .brand-name {
@@ -99,705 +177,4 @@
       min-width: 18px;
       height: 18px;
       padding: 0 5px;
-      border-radius: 999px;
-      background: var(--accent);
-      color: var(--accent-text);
-      font-size: 11px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    /* Контейнер */
-    .container {
-      padding: 14px 16px;
-      max-width: 760px;
-      margin: 0 auto;
-    }
-
-    .page {
-      display: none;
-    }
-
-    .page.active {
-      display: block;
-    }
-
-    /* Баннер */
-    .hero {
-      padding: 18px;
-      border-radius: var(--radius);
-      background: linear-gradient(135deg, #171a20 0%, #101216 100%);
-      border: 1px solid var(--border);
-      margin-bottom: 14px;
-    }
-
-    .hero h1 {
-      margin: 0 0 6px 0;
-      font-size: 20px;
-      letter-spacing: 0.03em;
-    }
-
-    .hero p {
-      margin: 0;
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    /* Фильтры */
-    .filters {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 14px;
-      scrollbar-width: none;
-    }
-
-    .filters::-webkit-scrollbar {
-      display: none;
-    }
-
-    .filter-btn {
-      flex: 0 0 auto;
-      padding: 8px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 500;
-      cursor: pointer;
-    }
-
-    .filter-btn.active {
-      background: var(--accent);
-      color: var(--accent-text);
-      border-color: var(--accent);
-      font-weight: 600;
-    }
-
-    /* Сетка товаров */
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    .card {
-      display: flex;
-      flex-direction: column;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-    }
-
-    .card-img-wrap {
-      aspect-ratio: 4 / 5;
-      background: var(--surface-2);
-      cursor: pointer;
-      overflow: hidden;
-    }
-
-    .card-img-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .card-body {
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-      gap: 6px;
-    }
-
-    .card-cat {
-      font-size: 11px;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    .card-title {
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .card-price {
-      margin-top: auto;
-      font-size: 15px;
-      font-weight: 700;
-    }
-
-    .btn {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: var(--accent-text);
-      border-color: var(--accent);
-    }
-
-    .btn-secondary {
-      background: var(--surface-2);
-      color: var(--text);
-    }
-
-    .btn-danger {
-      background: transparent;
-      color: var(--danger);
-      border-color: rgba(224, 90, 90, 0.35);
-    }
-
-    /* Карточка товара (детали) */
-    .detail-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-    }
-
-    .detail-img {
-      width: 100%;
-      max-height: 360px;
-      object-fit: cover;
-      background: var(--surface-2);
-      display: block;
-    }
-
-    .detail-content {
-      padding: 16px;
-    }
-
-    .specs-list {
-      margin: 12px 0 16px 0;
-      padding: 0;
-      list-style: none;
-      border-top: 1px solid var(--border);
-    }
-
-    .specs-list li {
-      padding: 8px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    /* Корзина */
-    .cart-item {
-      display: flex;
-      gap: 12px;
-      padding: 12px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      margin-bottom: 10px;
-      align-items: center;
-    }
-
-    .cart-item img {
-      width: 64px;
-      height: 76px;
-      border-radius: 8px;
-      object-fit: cover;
-      background: var(--surface-2);
-      flex-shrink: 0;
-    }
-
-    .qty-controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    .qty-btn {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-      margin-top: 14px;
-    }
-
-    .field {
-      margin-bottom: 10px;
-    }
-
-    .field label {
-      display: block;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    .field input, .field textarea, .field select {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      font-size: 14px;
-    }
-
-    .order-status {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.06);
-      font-size: 13px;
-      display: none;
-    }
-
-    /* Отзывы и инфо */
-    .link-card {
-      display: block;
-      padding: 14px;
-      border-radius: var(--radius);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      text-decoration: none;
-      margin-bottom: 12px;
-    }
-
-    .link-card strong {
-      display: block;
-      margin-bottom: 4px;
-    }
-
-    .link-card span {
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    /* Нижняя навигация */
-    .nav {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 20;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      background: rgba(11, 12, 14, 0.94);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
-    }
-
-    .nav-btn {
-      padding: 10px 6px;
-      background: transparent;
-      border: 0;
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .nav-btn.active {
-      color: var(--text);
-    }
-  </style>
-</head>
-<body>
-  <header class="header">
-    <div class="brand" onclick="openPage('catalog')">
-      <!-- Замени src на путь к твоему логотипу в репозитории, например ./logo.png -->
-      <img id="brandLogo" class="brand-logo" src="./logo.png" alt="Astrix Fightwear" onerror="this.style.display='none'" />
-      <div>
-        <div class="brand-name">Astrix</div>
-        <div class="brand-sub">FIGHTWEAR</div>
-      </div>
-    </div>
-    <button class="cart-pill" onclick="openPage('cart')">
-      <span>Корзина</span>
-      <span class="cart-badge" id="cartCount">0</span>
-    </button>
-  </header>
-
-  <main class="container">
-    <!-- Страница 1: Каталог -->
-    <section id="page-catalog" class="page active">
-      <div class="hero">
-        <h1>Экипировка для единоборств</h1>
-        <p>Рашгарды и одежда линейки Astrix Fightwear. Выбирай модель, добавляй в корзину и оформляй заказ.</p>
-      </div>
-
-      <div class="filters" id="filters"></div>
-      <div class="grid" id="productGrid"></div>
-    </section>
-
-    <!-- Страница 2: Карточка товара -->
-    <section id="page-product" class="page">
-      <button class="btn btn-secondary" style="margin-bottom: 12px;" onclick="openPage('catalog')">← Назад в каталог</button>
-      <div class="detail-box" id="productDetail"></div>
-    </section>
-
-    <!-- Страница 3: Корзина и оформление заказа -->
-    <section id="page-cart" class="page">
-      <h2 style="margin: 0 0 12px 0; font-size: 18px;">Корзина</h2>
-      <div id="cartItems"></div>
-
-      <div class="box" id="checkoutBox" style="display: none;">
-        <div style="display: flex; justify-content: space-between; font-weight: 700; font-size: 16px; margin-bottom: 12px;">
-          <span>Итого:</span>
-          <span id="cartTotal">0 ₽</span>
-        </div>
-
-        <div class="field">
-          <label for="customerName">Имя и фамилия</label>
-          <input id="customerName" type="text" placeholder="Например, Алексей" />
-        </div>
-
-        <div class="field">
-          <label for="customerContact">Телефон или @username для связи</label>
-          <input id="customerContact" type="text" placeholder="@username или +7..." />
-        </div>
-
-        <div class="field">
-          <label for="customerAddress">Город, пункт выдачи или адрес доставки</label>
-          <input id="customerAddress" type="text" placeholder="Город, СДЭК / Почта / адрес" />
-        </div>
-
-        <div class="field">
-          <label for="customerComment">Комментарий к заказу (размер, пожелания)</label>
-          <textarea id="customerComment" rows="2" placeholder="Например, размер L"></textarea>
-        </div>
-
-        <button class="btn btn-primary" onclick="submitOrder()">Оформить заказ</button>
-        <button class="btn btn-secondary" style="margin-top: 8px;" onclick="openManagerChat()">Написать менеджеру (@tetiamotia)</button>
-        <div class="order-status" id="orderStatus"></div>
-      </div>
-    </section>
-
-    <!-- Страница 4: Отзывы и контакты -->
-    <section id="page-reviews" class="page">
-      <h2 style="margin: 0 0 12px 0; font-size: 18px;">Отзывы и связь</h2>
-
-      <!-- Замени href на ссылку на ваш Telegram-канал с отзывами -->
-      <a class="link-card" href="https://t.me/astrix_fightwearbot" target="_blank" rel="noopener">
-        <strong>Отзывы покупателей в Telegram</strong>
-        <span>Открыть канал с отзывами и фото в экипировке Astrix Fightwear</span>
-      </a>
-
-      <div class="box">
-        <strong style="display: block; margin-bottom: 6px;">Нужна помощь с размером или подбором?</strong>
-        <p style="margin: 0 0 12px 0; font-size: 13px; color: var(--muted);">
-          Если возник вопрос по заказу или нестандартному размеру, напиши напрямую менеджеру.
-        </p>
-        <button class="btn btn-secondary" onclick="openManagerChat()">Написать менеджеру @tetiamotia</button>
-      </div>
-    </section>
-  </main>
-
-  <nav class="nav">
-    <button class="nav-btn active" id="nav-catalog" onclick="openPage('catalog')">Каталог</button>
-    <button class="nav-btn" id="nav-cart" onclick="openPage('cart')">Корзина</button>
-    <button class="nav-btn" id="nav-reviews" onclick="openPage('reviews')">Отзывы</button>
-  </nav>
-
-  <script>
-    const MANAGER_USERNAME = "tetiamotia";
-
-    // КАТАЛОГ ТОВАРОВ: добавляй новые объекты в этот массив по примеру ниже.
-    // Поля: id, title, category, price, image, description, specs (массив строк характеристик)
-    const PRODUCTS = [
-      {
-        id: "rashguard-core-black",
-        title: "Рашгард Astrix Core Black",
-        category: "Рашгарды",
-        price: 3490,
-        image: "./rashguard-black.jpg",
-        description: "Компрессионный рашгард для тренировок по ММА, BJJ и грэпплингу. Плоские швы не натирают при плотной борьбе.",
-        specs: [
-          "Материал: эластичный компрессионный полиэстер",
-          "Крой: анатомическая посадка по фигуре",
-          "Размеры: XS, S, M, L, XL, XXL"
-        ]
-      },
-      {
-        id: "rashguard-steel-grey",
-        title: "Рашгард Astrix Steel",
-        category: "Рашгарды",
-        price: 3490,
-        image: "./rashguard-grey.jpg",
-        description: "Модель в графитово-серебристой гамме с аккуратным брендингом Astrix Fightwear и усиленной посадкой.",
-        specs: [
-          "Назначение: спарринги, ковёр, зал",
-          "Швы: плоские усиленные",
-          "Размеры: XS, S, M, L, XL, XXL"
-        ]
-      },
-      {
-        id: "shorts-pro-black",
-        title: "Шорты тренировочные Astrix Pro",
-        category: "Шорты",
-        price: 3190,
-        image: "./shorts-black.jpg",
-        description: "Лёгкие и прочные шорты для ударной техники и функционального тренинга с эластичным поясом.",
-        specs: [
-          "Пояс: плотная резинка с фиксацией",
-          "Разрезы по бокам для свободы движения ног",
-          "Размеры: S, M, L, XL"
-        ]
-      },
-      {
-        id: "hoodie-astrix-dark",
-        title: "Худи Astrix Team",
-        category: "Одежда",
-        price: 4590,
-        image: "./hoodie-dark.jpg",
-        description: "Плотная толстовка для дороги на тренировку и повседневной носки в стиле бренда.",
-        specs: [
-          "Ткань: плотный футер",
-          "Капюшон и карман-кенгуру",
-          "Размеры: S, M, L, XL"
-        ]
-      }
-    ];
-
-    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-    }
-
-    let activeCategory = "Все";
-    let cart = [];
-
-    function formatPrice(value) {
-      return Number(value || 0).toLocaleString("ru-RU") + " ₽";
-    }
-
-    function openPage(pageName) {
-      document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
-      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
-
-      const targetPage = document.getElementById("page-" + pageName);
-      if (targetPage) targetPage.classList.add("active");
-
-      const navMap = { catalog: "nav-catalog", product: "nav-catalog", cart: "nav-cart", reviews: "nav-reviews" };
-      const activeNav = document.getElementById(navMap[pageName]);
-      if (activeNav) activeNav.classList.add("active");
-
-      if (pageName === "cart") renderCart();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function renderFilters() {
-      const categories = ["Все", ...new Set(PRODUCTS.map((p) => p.category))];
-      const el = document.getElementById("filters");
-      el.innerHTML = categories
-        .map(
-          (cat) =>
-            `<button class="filter-btn ${cat === activeCategory ? "active" : ""}" onclick="selectCategory('${cat.replace(/'/g, "\\'")}')">${cat}</button>`
-        )
-        .join("");
-    }
-
-    function selectCategory(cat) {
-      activeCategory = cat;
-      renderFilters();
-      renderCatalog();
-    }
-
-    function renderCatalog() {
-      const list = activeCategory === "Все" ? PRODUCTS : PRODUCTS.filter((p) => p.category === activeCategory);
-      const grid = document.getElementById("productGrid");
-
-      grid.innerHTML = list
-        .map(
-          (item) => `
-          <article class="card">
-            <div class="card-img-wrap" onclick="openProduct('${item.id}')">
-              <img src="${item.image}" alt="${item.title}" onerror="this.style.opacity='0.15'" />
-            </div>
-            <div class="card-body">
-              <div class="card-cat">${item.category}</div>
-              <div class="card-title" onclick="openProduct('${item.id}')">${item.title}</div>
-              <div class="card-price">${formatPrice(item.price)}</div>
-              <button class="btn btn-primary" onclick="addToCart('${item.id}')">В корзину</button>
-              <button class="btn btn-secondary" onclick="openProduct('${item.id}')">Подробнее</button>
-            </div>
-          </article>
-        `
-        )
-        .join("");
-    }
-
-    function openProduct(id) {
-      const item = PRODUCTS.find((p) => p.id === id);
-      if (!item) return;
-
-      const specsHtml = (item.specs || []).map((s) => `<li>${s}</li>`).join("");
-      document.getElementById("productDetail").innerHTML = `
-        <img class="detail-img" src="${item.image}" alt="${item.title}" onerror="this.style.opacity='0.15'" />
-        <div class="detail-content">
-          <div class="card-cat">${item.category}</div>
-          <h2 style="margin: 4px 0 8px 0; font-size: 20px;">${item.title}</h2>
-          <div style="font-size: 18px; font-weight: 700; margin-bottom: 10px;">${formatPrice(item.price)}</div>
-          <p style="margin: 0; font-size: 14px; color: var(--muted);">${item.description}</p>
-          <ul class="specs-list">${specsHtml}</ul>
-          <button class="btn btn-primary" onclick="addToCart('${item.id}'); openPage('cart');">Добавить в корзину и перейти</button>
-        </div>
-      `;
-      openPage("product");
-    }
-
-    function addToCart(id) {
-      const item = PRODUCTS.find((p) => p.id === id);
-      if (!item) return;
-
-      const existing = cart.find((c) => c.id === id);
-      if (existing) {
-        existing.qty += 1;
-      } else {
-        cart.push({ id: item.id, title: item.title, price: item.price, image: item.image, qty: 1 });
-      }
-      updateCartBadge();
-    }
-
-    function changeQty(id, delta) {
-      const idx = cart.findIndex((c) => c.id === id);
-      if (idx === -1) return;
-
-      cart[idx].qty += delta;
-      if (cart[idx].qty <= 0) {
-        cart.splice(idx, 1);
-      }
-      updateCartBadge();
-      renderCart();
-    }
-
-    function removeItem(id) {
-      cart = cart.filter((c) => c.id !== id);
-      updateCartBadge();
-      renderCart();
-    }
-
-    function updateCartBadge() {
-      const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
-      document.getElementById("cartCount").textContent = String(totalQty);
-    }
-
-    function renderCart() {
-      const container = document.getElementById("cartItems");
-      const checkoutBox = document.getElementById("checkoutBox");
-
-      if (!cart.length) {
-        container.innerHTML = `<div class="box" style="color: var(--muted); text-align: center;">Корзина пока пуста. Выбери товары в каталоге.</div>`;
-        checkoutBox.style.display = "none";
-        return;
-      }
-
-      container.innerHTML = cart
-        .map(
-          (item) => `
-          <div class="cart-item">
-            <img src="${item.image}" alt="${item.title}" onerror="this.style.opacity='0.15'" />
-            <div style="flex: 1; min-width: 0;">
-              <div style="font-weight: 600; font-size: 14px;">${item.title}</div>
-              <div style="color: var(--muted); font-size: 13px;">${formatPrice(item.price)} за шт.</div>
-              <div class="qty-controls">
-                <button class="qty-btn" onclick="changeQty('${item.id}', -1)">−</button>
-                <span>${item.qty}</span>
-                <button class="qty-btn" onclick="changeQty('${item.id}', 1)">+</button>
-                <button class="btn btn-danger" style="width: auto; padding: 5px 10px; margin-left: auto; font-size: 12px;" onclick="removeItem('${item.id}')">Удалить</button>
-              </div>
-            </div>
-          </div>
-        `
-        )
-        .join("");
-
-      const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-      document.getElementById("cartTotal").textContent = formatPrice(total);
-      checkoutBox.style.display = "block";
-    }
-
-    function buildOrderSummary() {
-      const name = document.getElementById("customerName").value.trim();
-      const contact = document.getElementById("customerContact").value.trim();
-      const address = document.getElementById("customerAddress").value.trim();
-      const comment = document.getElementById("customerComment").value.trim();
-      const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-
-      const lines = cart.map((i) => `• ${i.title} × ${i.qty} — ${formatPrice(i.price * i.qty)}`);
-      return [
-        "Новый заказ Astrix Fightwear:",
-        ...lines,
-        `Итого: ${formatPrice(total)}`,
-        name ? `Имя: ${name}` : "",
-        contact ? `Контакт: ${contact}` : "",
-        address ? `Доставка: ${address}` : "",
-        comment ? `Комментарий: ${comment}` : ""
-      ]
-        .filter(Boolean)
-        .join("\n");
-    }
-
-    function submitOrder() {
-      const name = document.getElementById("customerName").value.trim();
-      const contact = document.getElementById("customerContact").value.trim();
-      const statusEl = document.getElementById("orderStatus");
-
-      if (!name || !contact) {
-        statusEl.style.display = "block";
-        statusEl.textContent = "Укажи имя и контакт для связи, чтобы оформить заказ.";
-        return;
-      }
-
-      const summary = buildOrderSummary();
-
-      if (tg && typeof tg.sendData === "function") {
-        tg.sendData(JSON.stringify({
-          type: "new_order",
-          text: summary,
-          total: cart.reduce((sum, i) => sum + i.price * i.qty, 0),
-          items: cart
-        }));
-      }
-
-      statusEl.style.display = "block";
-      statusEl.textContent = "Заказ сформирован. Если окно не закрылось автоматически, нажми кнопку связи с менеджером ниже — туда можно сразу отправить детали заказа.";
-    }
-
-    function openManagerChat() {
-      const text = encodeURIComponent(cart.length ? buildOrderSummary() : "Здравствуйте! Нужна помощь по заказу в Astrix Fightwear.");
-      const url = `https://t.me/${MANAGER_USERNAME}?text=${text}`;
-      if (tg && typeof tg.openTelegramLink === "function") {
-        tg.openTelegramLink(url);
-      } else {
-        window.open(url, "_blank", "noopener");
-      }
-    }
-
-    renderFilters();
-    renderCatalog();
-    updateCartBadge();
-  </script>
-</body>
-</html>
+      border-radius: 999
