@@ -7,213 +7,206 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #0b0d10;
-      --surface: #13161b;
-      --surface-2: #1b1f27;
-      --text: #f5f7fa;
+      --bg: #080a0d;
+      --surface: #11141a;
+      --surface-2: #181c24;
+      --text: #f4f6f9;
       --muted: #9aa3b2;
       --accent: #e6ebf2;
-      --border: rgba(255, 255, 255, 0.1);
-      --glow: rgba(226, 234, 248, 0.16);
+      --border: rgba(255, 255, 255, 0.12);
+      --glow: rgba(226, 234, 248, 0.22);
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
       margin: 0;
-      background: radial-gradient(circle at 50% -10%, #1d232d 0%, var(--bg) 55%);
+      background: radial-gradient(circle at 50% -15%, #202632 0%, var(--bg) 58%);
       color: var(--text);
-      padding-bottom: 92px;
+      padding-bottom: 96px;
     }
 
-    /* Шапка в стиле Nike */
+    /* Заставка с орлом при открытии */
+    .splash {
+      position: fixed; inset: 0; z-index: 60;
+      background: radial-gradient(circle at 50% 42%, #1d232f 0%, #07080b 72%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+      transition: opacity .5s ease, visibility .5s ease;
+    }
+    .splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+    .splash img {
+      width: 148px; height: 148px; object-fit: contain;
+      filter: drop-shadow(0 0 26px var(--glow));
+      animation: eaglePulse 1.5s ease-in-out infinite alternate;
+    }
+    .splash-brand {
+      font-weight: 900; font-style: italic; letter-spacing: 0.16em;
+      font-size: 24px; text-transform: uppercase;
+    }
+    .splash-sub { font-size: 11px; letter-spacing: 0.14em; color: var(--muted); text-transform: uppercase; }
+    @keyframes eaglePulse {
+      from { transform: scale(0.96); }
+      to { transform: scale(1.04); }
+    }
+
+    /* Шапка */
     .topbar {
       position: sticky; top: 0; z-index: 20;
       display: flex; align-items: center; justify-content: space-between;
       padding: 12px 16px;
-      background: rgba(11, 13, 16, 0.82);
-      backdrop-filter: blur(14px);
+      background: rgba(8, 10, 13, 0.86); backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
     }
-    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); }
-    .brand img { height: 26px; width: auto; object-fit: contain; filter: drop-shadow(0 0 8px var(--glow)); }
-    .brand-name { font-weight: 800; letter-spacing: 0.08em; font-size: 13px; text-transform: uppercase; }
+    .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; }
+    .brand img { height: 26px; object-fit: contain; filter: drop-shadow(0 0 8px var(--glow)); }
+    .brand-title { font-weight: 900; font-style: italic; letter-spacing: 0.12em; font-size: 14px; text-transform: uppercase; }
+    .actions { display: flex; gap: 8px; }
     .icon-btn {
-      position: relative; background: var(--surface); border: 1px solid var(--border);
-      color: var(--text); border-radius: 999px; width: 36px; height: 36px;
-      display: grid; place-items: center; cursor: pointer; transition: transform .18s ease, border-color .18s ease;
+      position: relative; width: 36px; height: 36px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      display: grid; place-items: center; cursor: pointer;
     }
-    .icon-btn:active { transform: scale(0.93); }
     .badge {
       position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px;
-      border-radius: 999px; background: var(--accent); color: #0b0d10;
-      font-size: 11px; font-weight: 700; display: grid; place-items: center; padding: 0 4px;
-    }
-    .actions { display: flex; gap: 8px; }
-
-    /* Поиск */
-    .search-wrap { padding: 10px 16px 0; display: none; }
-    .search-wrap.open { display: block; }
-    .search-input {
-      width: 100%; background: var(--surface); color: var(--text);
-      border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 13px;
+      border-radius: 999px; background: var(--accent); color: #080a0d;
+      font-size: 11px; font-weight: 800; display: grid; place-items: center;
     }
 
     /* Вкладки */
-    .tabs {
-      display: flex; gap: 8px; overflow-x: auto; padding: 12px 16px;
-      scrollbar-width: none;
-    }
+    .tabs { display: flex; gap: 8px; overflow-x: auto; padding: 12px 16px; scrollbar-width: none; }
     .tabs::-webkit-scrollbar { display: none; }
     .tab {
-      background: var(--surface); color: var(--muted); border: 1px solid var(--border);
-      padding: 8px 14px; border-radius: 999px; font-size: 13px; white-space: nowrap;
-      cursor: pointer; transition: all .2s ease;
+      padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--muted); font-size: 13px; white-space: nowrap; cursor: pointer;
     }
     .tab.active {
-      background: var(--accent); color: #0b0d10; font-weight: 700;
+      background: var(--accent); color: #080a0d; font-weight: 800;
       box-shadow: 0 0 18px var(--glow);
     }
 
-    /* Hero-баннер */
+    /* Баннер с орлом */
     .hero {
-      margin: 0 16px 14px; padding: 18px; border-radius: 18px;
-      background: linear-gradient(135deg, #1b2029 0%, #0e1116 100%);
+      margin: 0 16px 14px; padding: 14px; border-radius: 18px;
       border: 1px solid var(--border); position: relative; overflow: hidden;
+      background: linear-gradient(125deg, #1b212d 0%, #0d1016 65%);
+      display: grid; grid-template-columns: 1.25fr 0.75fr; align-items: center; gap: 10px;
     }
     .hero::after {
-      content: ""; position: absolute; inset: -40%; width: 70%;
-      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.07), transparent);
-      transform: rotate(22deg); animation: shine 5s infinite ease-in-out;
-      pointer-events: none;
+      content: ""; position: absolute; inset: -40%; width: 55%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.09), transparent);
+      transform: skewX(-24deg); animation: sweep 4.5s infinite ease-in-out; pointer-events: none;
     }
-    @keyframes shine {
-      0%, 100% { left: -60%; }
-      50% { left: 110%; }
-    }
-    .hero-tag { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
-    .hero-title { margin: 6px 0 4px; font-size: 18px; font-weight: 800; letter-spacing: 0.03em; }
-    .hero-sub { font-size: 13px; color: var(--muted); line-height: 1.4; }
+    @keyframes sweep { 0%, 100% { left: -65%; } 50% { left: 115%; } }
+    .hero-brand { font-weight: 900; font-style: italic; font-size: 20px; letter-spacing: 0.08em; text-transform: uppercase; }
+    .hero-quote { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.35; }
+    .hero img { width: 100%; max-height: 118px; object-fit: contain; filter: drop-shadow(0 0 14px var(--glow)); }
 
-    /* Каталог */
+    /* Сетка товаров */
     .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 0 16px; }
-    @media (max-width: 420px) { .grid { grid-template-columns: 1fr; } }
-
     .card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
       overflow: hidden; display: flex; flex-direction: column;
-      transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
-      animation: fadeUp .32s ease both;
+      transition: transform .2s ease, border-color .2s ease;
     }
-    .card:hover { transform: translateY(-3px); border-color: rgba(255,255,255,0.24); box-shadow: 0 10px 26px rgba(0,0,0,0.45); }
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .media { position: relative; aspect-ratio: 1 / 1; background: var(--surface-2); overflow: hidden; }
+    .card:hover { transform: translateY(-3px); border-color: rgba(255,255,255,0.28); }
+    .media { aspect-ratio: 1 / 1; background: var(--surface-2); overflow: hidden; }
     .media img { width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
-    .card:hover .media img { transform: scale(1.04); }
+    .card:hover .media img { transform: scale(1.05); }
     .body { padding: 12px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
     .price { font-weight: 800; font-size: 15px; }
-    .title { font-size: 13px; color: var(--text); line-height: 1.3; }
-    .sizes { display: flex; gap: 6px; flex-wrap: wrap; }
+    .title { font-size: 13px; line-height: 1.3; }
+    .sizes { display: flex; gap: 5px; flex-wrap: wrap; }
     .size-btn {
-      padding: 4px 8px; border-radius: 8px; font-size: 11px; font-weight: 600;
-      background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); cursor: pointer;
+      padding: 4px 8px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--muted); font-size: 11px; font-weight: 700; cursor: pointer;
     }
-    .size-btn.active { background: var(--accent); color: #0b0d10; border-color: transparent; }
+    .size-btn.active { background: var(--accent); color: #080a0d; border-color: transparent; }
     .add-btn {
-      margin-top: auto; width: 100%; padding: 10px; border-radius: 12px; border: none;
-      background: var(--accent); color: #0b0d10; font-weight: 700; font-size: 12px;
-      cursor: pointer; transition: transform .15s ease;
-    }
-    .add-btn:active { transform: scale(0.96); }
-
-    .soon {
-      grid-column: 1 / -1; text-align: center; padding: 28px 16px;
-      background: var(--surface); border: 1px dashed var(--border); border-radius: 16px; color: var(--muted);
+      margin-top: auto; padding: 10px; border-radius: 12px; border: none;
+      background: var(--accent); color: #080a0d; font-weight: 800; font-size: 12px; cursor: pointer;
     }
 
-    /* Плавающая корзина */
+    /* Нижняя панель */
     .dock {
       position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 30;
-      background: rgba(20, 24, 31, 0.92); backdrop-filter: blur(16px);
-      border: 1px solid rgba(255,255,255,0.16); border-radius: 18px;
-      padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.55);
+      background: rgba(17, 20, 26, 0.94); backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,0.18); border-radius: 18px;
+      padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
-    .dock-meta { font-size: 12px; }
-    .dock-meta strong { display: block; font-size: 14px; }
-    .dock-meta span { color: var(--muted); }
+    .dock strong { display: block; font-size: 14px; }
+    .dock span { font-size: 12px; color: var(--muted); }
     .checkout-btn {
-      background: var(--accent); color: #0b0d10; border: none; border-radius: 12px;
-      padding: 10px 14px; font-weight: 800; font-size: 12px; cursor: pointer; white-space: nowrap;
+      background: var(--accent); color: #080a0d; border: none; border-radius: 12px;
+      padding: 10px 14px; font-weight: 900; font-size: 12px; cursor: pointer; white-space: nowrap;
     }
 
     /* Модалка корзины */
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 40;
+    .backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.72); z-index: 45;
       display: none; align-items: flex-end;
     }
-    .modal-backdrop.open { display: flex; }
-    .modal {
+    .backdrop.open { display: flex; }
+    .sheet {
       width: 100%; max-height: 85vh; overflow-y: auto; background: var(--surface);
       border-top-left-radius: 22px; border-top-right-radius: 22px; padding: 18px 16px 28px;
       border-top: 1px solid var(--border);
     }
-    .modal input {
+    .sheet input, .sheet textarea {
       width: 100%; background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
       border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; font-size: 13px;
     }
-    .row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+    .row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
   </style>
 </head>
 <body>
+  <div class="splash" id="splash">
+    <img src="assets/eagle-mascot.png" alt="Орёл Astrix" onerror="this.style.display='none'" />
+    <div class="splash-brand">Astrix Fightwear</div>
+    <div class="splash-sub">Создано для борьбы</div>
+  </div>
+
   <header class="topbar">
     <a class="brand" href="#top" onclick="resetCatalog()">
       <img src="assets/astrix-emblem.png" alt="Astrix" onerror="this.style.display='none'" />
-      <span class="brand-name">Astrix</span>
+      <span class="brand-title">Astrix Fightwear</span>
     </a>
     <div class="actions">
-      <button class="icon-btn" onclick="toggleSearch()" aria-label="Поиск">🔍</button>
       <button class="icon-btn" onclick="openCart()" aria-label="Корзина">
-        🛍
-        <span class="badge" id="cart-badge">0</span>
+        🛍<span class="badge" id="badge">0</span>
       </button>
     </div>
   </header>
 
-  <div class="search-wrap" id="search-wrap">
-    <input class="search-input" id="search-input" placeholder="Поиск по каталогу..." oninput="renderCatalog()" />
-  </div>
-
   <nav class="tabs" id="tabs"></nav>
 
   <section class="hero">
-    <div class="hero-tag">Astrix Fightwear • Drop 01</div>
-    <div class="hero-title">Создано для борьбы. Проверено движением. Выбрано тобой.</div>
-    <div class="hero-sub">Компрессионная экипировка для грэпплинга, MMA и зала. Оформление напрямую через @tetiamot1a.</div>
+    <div>
+      <div class="hero-brand">Astrix Fightwear</div>
+      <div class="hero-quote">Создано для борьбы. Проверено движением. Выбрано тобой.</div>
+    </div>
+    <img src="assets/eagle-mascot.png" alt="Талисман орёл" onerror="this.style.display='none'" />
   </section>
 
   <main class="grid" id="catalog"></main>
 
   <div class="dock">
-    <div class="dock-meta">
-      <strong id="dock-summary">0 товаров • 0 ₽</strong>
+    <div>
+      <strong id="dock-total">0 товаров • 0 ₽</strong>
       <span>Менеджер: @tetiamot1a</span>
     </div>
     <button class="checkout-btn" onclick="openCart()">Оформить →</button>
   </div>
 
-  <div class="modal-backdrop" id="cart-modal" onclick="if(event.target===this)closeCart()">
-    <div class="modal">
+  <div class="backdrop" id="modal" onclick="if(event.target===this)closeCart()">
+    <div class="sheet">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
         <strong>Корзина</strong>
         <button class="size-btn" onclick="closeCart()">Закрыть</button>
       </div>
-      <div id="cart-list"></div>
-      <div style="margin-top:14px;">
+      <div id="cart-rows"></div>
+      <div style="margin-top:12px;">
         <input id="contact" placeholder="Ваш @username или телефон" />
-        <input id="comment" placeholder="Комментарий (доставка, пожелания)" />
-        <button class="add-btn" onclick="submitOrder()">Отправить заказ менеджеру @tetiamot1a</button>
+        <input id="comment" placeholder="Комментарий (доставка, город)" />
+        <textarea id="preview" rows="5" readonly placeholder="Здесь появится готовый текст заявки для менеджера"></textarea>
+        <button class="add-btn" onclick="sendToManager()">Скопировать заказ и открыть @tetiamot1a</button>
       </div>
     </div>
   </div>
@@ -222,6 +215,8 @@
     const tg = window.Telegram?.WebApp;
     tg?.ready();
     tg?.expand();
+
+    setTimeout(() => document.getElementById("splash")?.classList.add("hide"), 1400);
 
     const TABS = [
       { id: "top", label: "Топ" },
@@ -232,67 +227,46 @@
     ];
 
     const PRODUCTS = {
-      top: [
-        { id: "top-base", name: "Топ Astrix Base", price: 2900, img: "assets/rashguard-grey.jpg" }
-      ],
+      top: [{ id: "top-base", name: "Топ Astrix Base", price: 2900, img: "assets/rashguard-grey.jpg" }],
       rashguards: [
         { id: "rg-grey", name: "Рашгард Astrix Base (Чёрно-серый)", price: 4500, img: "assets/rashguard-grey.jpg" },
         { id: "rg-blue", name: "Рашгард Astrix Storm (Синий)", price: 4500, img: "assets/rashguard-blue.jpg" },
         { id: "rg-burgundy", name: "Рашгард Astrix Wine (Бордовый)", price: 4500, img: "assets/rashguard-burgundy.jpg" },
         { id: "rg-graphite", name: "Рашгард Astrix Ember (Графит)", price: 4500, img: "assets/rashguard-graphite.jpg" }
       ],
-      sets: [
-        { id: "set-fight", name: "Комплект Astrix Fight", price: 7900, img: "assets/rashguard-blue.jpg" }
-      ],
-      shorts: [
-        { id: "shorts-fight", name: "Шорты Astrix Grappling", price: 4200, img: "assets/rashguard-graphite.jpg" }
-      ],
+      sets: [{ id: "set-fight", name: "Комплект Astrix Fight", price: 7900, img: "assets/rashguard-blue.jpg" }],
+      shorts: [{ id: "shorts-fight", name: "Шорты Astrix Grappling", price: 4200, img: "assets/rashguard-graphite.jpg" }],
       soon: []
     };
 
     let activeTab = "rashguards";
-    const selectedSize = {};
+    const sizeMap = {};
     const cart = [];
 
-    function resetCatalog() {
-      activeTab = "rashguards";
-      document.getElementById("search-input").value = "";
-      renderTabs();
-      renderCatalog();
-    }
-
-    function toggleSearch() {
-      const wrap = document.getElementById("search-wrap");
-      wrap.classList.toggle("open");
-      if (wrap.classList.contains("open")) document.getElementById("search-input").focus();
-    }
+    function resetCatalog() { activeTab = "rashguards"; renderTabs(); renderCatalog(); }
 
     function renderTabs() {
-      const el = document.getElementById("tabs");
-      el.innerHTML = "";
+      const wrap = document.getElementById("tabs");
+      wrap.innerHTML = "";
       TABS.forEach(t => {
-        const btn = document.createElement("button");
-        btn.className = "tab" + (t.id === activeTab ? " active" : "");
-        btn.textContent = t.label;
-        btn.onclick = () => { activeTab = t.id; renderTabs(); renderCatalog(); };
-        el.appendChild(btn);
+        const b = document.createElement("button");
+        b.className = "tab" + (t.id === activeTab ? " active" : "");
+        b.textContent = t.label;
+        b.onclick = () => { activeTab = t.id; renderTabs(); renderCatalog(); };
+        wrap.appendChild(b);
       });
     }
 
     function renderCatalog() {
-      const el = document.getElementById("catalog");
-      const q = (document.getElementById("search-input")?.value || "").trim().toLowerCase();
-      const source = q ? Object.values(PRODUCTS).flat() : (PRODUCTS[activeTab] || []);
-      const items = q ? source.filter(p => p.name.toLowerCase().includes(q)) : source;
-
-      if (activeTab === "soon" && !q || items.length === 0) {
-        el.innerHTML = '<div class="soon">Coming soon — новые дропы и аксессуары появятся в ближайшее время.</div>';
+      const grid = document.getElementById("catalog");
+      const items = PRODUCTS[activeTab] || [];
+      if (!items.length) {
+        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:24px;">Coming soon — новые позиции скоро.</div>';
         return;
       }
-
-      el.innerHTML = "";
+      grid.innerHTML = "";
       items.forEach(p => {
-        const currentSize = selectedSize[p.id] || "M";
+        const curSize = sizeMap[p.id] || "M";
         const card = document.createElement("div");
         card.className = "card";
         card.innerHTML = `
@@ -301,93 +275,72 @@
             <div class="price">${p.price.toLocaleString("ru-RU")} ₽</div>
             <div class="title">${p.name}</div>
             <div class="sizes">
-              ${["S","M","L","XL"].map(sz =>
-                `<button class="size-btn ${sz === currentSize ? "active" : ""}" onclick="pickSize('${p.id}','${sz}')">${sz}</button>`
-              ).join("")}
+              ${["S","M","L","XL"].map(s => `<button class="size-btn ${s===curSize?"active":""}" onclick="pickSize('${p.id}','${s}')">${s}</button>`).join("")}
             </div>
             <button class="add-btn" onclick="addToCart('${p.id}')">В корзину</button>
-          </div>
-        `;
-        el.appendChild(card);
+          </div>`;
+        grid.appendChild(card);
       });
     }
 
-    function pickSize(id, size) {
-      selectedSize[id] = size;
-      tg?.HapticFeedback?.selectionChanged?.();
-      renderCatalog();
-    }
+    function pickSize(id, s) { sizeMap[id] = s; tg?.HapticFeedback?.selectionChanged?.(); renderCatalog(); }
 
     function addToCart(id) {
-      const item = Object.values(PRODUCTS).flat().find(p => p.id === id);
-      if (!item) return;
-      cart.push({ ...item, size: selectedSize[id] || "M" });
+      const p = Object.values(PRODUCTS).flat().find(x => x.id === id);
+      if (!p) return;
+      cart.push({ ...p, size: sizeMap[id] || "M" });
       tg?.HapticFeedback?.impactOccurred?.("light");
-      updateCartUI();
+      updateDock();
     }
 
-    function removeFromCart(index) {
-      cart.splice(index, 1);
-      updateCartUI();
-      renderCartModal();
+    function updateDock() {
+      const sum = cart.reduce((a, b) => a + b.price, 0);
+      document.getElementById("badge").textContent = cart.length;
+      document.getElementById("dock-total").textContent = `${cart.length} шт. • ${sum.toLocaleString("ru-RU")} ₽`;
     }
 
-    function updateCartUI() {
-      const total = cart.reduce((s, i) => s + i.price, 0);
-      document.getElementById("cart-badge").textContent = cart.length;
-      document.getElementById("dock-summary").textContent =
-        `${cart.length} ${cart.length === 1 ? "товар" : "товара"} • ${total.toLocaleString("ru-RU")} ₽`;
+    function buildOrderText() {
+      const contact = document.getElementById("contact").value.trim() || "не указан";
+      const comment = document.getElementById("comment").value.trim() || "нет";
+      const sum = cart.reduce((a, b) => a + b.price, 0);
+      const lines = cart.map((item, i) => `${i + 1}. ${item.name} — размер ${item.size} (${item.price} ₽)`);
+      return [
+        "Заказ Astrix Fightwear:",
+        ...lines,
+        `Итого: ${sum} ₽`,
+        `Контакт: ${contact}`,
+        `Комментарий: ${comment}`
+      ].join("\n");
     }
 
     function openCart() {
-      renderCartModal();
-      document.getElementById("cart-modal").classList.add("open");
-    }
-
-    function closeCart() {
-      document.getElementById("cart-modal").classList.remove("open");
-    }
-
-    function renderCartModal() {
-      const list = document.getElementById("cart-list");
+      const rows = document.getElementById("cart-rows");
       if (!cart.length) {
-        list.innerHTML = '<div style="color:var(--muted);font-size:13px;">Корзина пуста</div>';
-        return;
+        rows.innerHTML = '<div style="color:var(--muted);font-size:13px;">Корзина пуста</div>';
+        document.getElementById("preview").value = "";
+      } else {
+        rows.innerHTML = cart.map((item, i) =>
+          `<div class="row"><span>${i + 1}. ${item.name} (${item.size})</span><strong>${item.price} ₽</strong></div>`
+        ).join("");
+        document.getElementById("preview").value = buildOrderText();
       }
-      const total = cart.reduce((s, i) => s + i.price, 0);
-      list.innerHTML = cart.map((item, idx) => `
-        <div class="row">
-          <span>${item.name} (${item.size})</span>
-          <span>${item.price.toLocaleString("ru-RU")} ₽ <button class="size-btn" onclick="removeFromCart(${idx})">✕</button></span>
-        </div>
-      `).join("") + `<div class="row"><strong>Итого</strong><strong>${total.toLocaleString("ru-RU")} ₽</strong></div>`;
+      document.getElementById("modal").classList.add("open");
     }
 
-    function submitOrder() {
-      if (!cart.length) {
-        tg?.showAlert?.("Сначала добавь товар в корзину.");
-        return;
-      }
-      const contact = document.getElementById("contact").value.trim();
-      const comment = document.getElementById("comment").value.trim();
-      const total = cart.reduce((s, i) => s + i.price, 0);
+    function closeCart() { document.getElementById("modal").classList.remove("open"); }
 
-      const payload = {
-        brand: "Astrix Fightwear",
-        manager: "@tetiamot1a",
-        items: cart.map(({ id, name, size, price }) => ({ id, name, size, price })),
-        total,
-        contact,
-        comment
-      };
-
-      if (tg?.sendData) tg.sendData(JSON.stringify(payload));
+    async function sendToManager() {
+      if (!cart.length) { tg?.showAlert?.("Сначала добавь товар в корзину."); return; }
+      const text = buildOrderText();
+      document.getElementById("preview").value = text;
+      try { await navigator.clipboard.writeText(text); } catch (_) {}
+      if (tg?.sendData) tg.sendData(JSON.stringify({ manager: "@tetiamot1a", text }));
       tg?.openTelegramLink?.("https://t.me/tetiamot1a");
     }
 
     renderTabs();
     renderCatalog();
-    updateCartUI();
+    updateDock();
   </script>
 </body>
 </html>
